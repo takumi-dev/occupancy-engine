@@ -8,7 +8,7 @@ const raw = source.replace(
 );
 const body = source
   .split('// end settings')[1]
-  .split('console.log(result)')[0]
+  .split('console.log(')[0]
   .replaceAll(' as const', '');
 const content = frame
   .replace('@@library', () => lib)

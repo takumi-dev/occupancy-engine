@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Occupancy Engine — Interactive example</title>
+<title data-ja="Occupancy Engine · 時刻ごとの在場人数">Occupancy Engine — Interactive example</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#162c30;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#116653}
 main{max-width:1060px;margin:auto;padding:26px clamp(16px,4vw,44px) 30px}
@@ -23,16 +23,42 @@ button:hover,summary:hover{color:var(--accent)}:focus-visible{outline:3px solid 
 textarea,pre{border:0;border-radius:9px;background:#112a2e;color:#e1f4e9;padding:16px;width:100%;font:13px/1.65 ui-monospace,monospace;white-space:pre;overflow:auto;max-height:360px}
 #copy{background:var(--accent);color:white;border:0;margin-top:10px}footer{margin-top:24px}
 @media(max-width:690px){article{grid-template-columns:1fr}h1{margin-top:20px}main{padding-top:16px}label{margin-top:14px}}
+
+html:lang(ja) h1{line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
+#language{font:600 14px/1.6 system-ui;color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#try{display:block;width:fit-content;max-width:100%;margin:0 0 18px;padding:10px 18px;background:var(--accent,#164b67);border:0;border-radius:9px;color:white;font:600 15px/1.5 system-ui;cursor:pointer}
+#try:hover{filter:brightness(1.15)}
+header{flex-wrap:wrap;gap:10px}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
 </style></head>
 <body><main>
-<header><strong><span class="logo" aria-hidden="true"></span>Occupancy Engine</strong><a href="https://github.com/takumi-dev/occupancy-engine">GitHub ↗</a></header>
-<h1>How full was the hall at a particular minute?</h1><p>Drag the clock past minute 60. A badge with no exit becomes stale and remains in the recorded count. A delayed arrival batch is replayed before the exit.</p>
-<article><section><div class="row"><h2>Inputs</h2><button id="reset">Reset</button></div><form><label for="x"><span class="row">Anonymous arrivals<output id="vx"></output></span></label><input aria-label="Anonymous arrivals" type="range" min="0" max="100" value="62" step="1" id="x"><label for="y"><span class="row">Capacity<output id="vy"></output></span></label><input aria-label="Capacity" type="range" min="20" max="100" value="75" step="1" id="y"><label for="z"><span class="row">Snapshot · minute<output id="vz"></output></span></label><input aria-label="Snapshot · minute" type="range" min="0" max="90" value="45" step="1" id="z"></form></section>
+<header><strong><span class="logo" aria-hidden="true"></span>Occupancy Engine</strong><a href="https://github.com/takumi-dev/occupancy-engine">GitHub ↗</a><a id="language" href="?lang=ja" lang="ja">日本語</a></header>
+<h1 data-ja="施設の混雑状況を集計する">Track occupancy by area</h1>
+<p class="purpose" data-ja="入退場の記録から、指定した時刻に各エリアにいた人数と定員に対する割合を計算します。退場漏れの可能性がある記録も確認できます。">Reconstruct headcounts and capacity use at a given time. Flag long visits that may have a missing exit.</p>
+<h2 class="use-case" data-ja="使用例　イベント会場で退場記録がない人を確認する">Example · Check the headcount in an event hall</h2>
+<p data-ja="集計時刻を60分より後にすると、退場記録がない人が確認の対象になります。記録上の人数には引き続き含まれます。">Drag the clock past minute 60. A badge with no exit becomes stale and remains in the recorded count. A delayed arrival batch is replayed before the exit.</p>
+<button type="button" id="try" data-ja="45分後と65分後を比較">Compare minutes 45 and 65</button>
+<article><section><div class="row"><h2 data-ja="条件を設定">Inputs</h2><button id="reset" data-ja="初期値に戻す">Reset</button></div><form><label for="x"><span class="row"><span data-ja="匿名の入場者数">Anonymous arrivals</span><output id="vx"></output></span></label><input aria-label="Anonymous arrivals" data-aria-ja="匿名の入場者数" type="range" min="0" max="100" value="62" step="1" id="x"><label for="y"><span class="row"><span data-ja="定員">Capacity</span><output id="vy"></output></span></label><input aria-label="Capacity" data-aria-ja="定員" type="range" min="20" max="100" value="75" step="1" id="y"><label for="z"><span class="row"><span data-ja="集計時刻（開始からの分数）">Snapshot · minute</span><output id="vz"></output></span></label><input aria-label="Snapshot · minute" data-aria-ja="集計時刻（開始からの分数）" type="range" min="0" max="90" value="45" step="1" id="z"></form></section>
 <section aria-live="polite"><div class="kicker" id="unit"></div><div id="big"></div><div id="detail"></div><div id="bars"></div><div id="timeline"></div><p class="note" id="note"></p></section></article>
-<details><summary>Use this configuration in TypeScript</summary><div class="row"><small>Updates as you change the inputs</small><button id="copy">Copy code</button></div><textarea id="code" aria-label="TypeScript example" readonly rows="11"></textarea></details>
-<details><summary>Inspect the result</summary><pre id="json"></pre></details>
-<footer><span>MIT · Runs locally · Synthetic data</span><span lang="ja">遅延到着や退場漏れを考慮して現在・過去の在場人数を集計します。</span></footer>
-</main><script>
+<details><summary data-ja="この条件でTypeScriptコードを見る">Use this configuration in TypeScript</summary><div class="row"><small data-ja="設定に合わせてコードが変わります">Updates as you change the inputs</small><button id="copy" data-ja="コードをコピー">Copy code</button></div><textarea id="code" aria-label="TypeScript example" data-aria-ja="TypeScriptの使用例" readonly rows="11"></textarea></details>
+<details><summary data-ja="判定結果をJSONで見る">Inspect the result</summary><pre id="json"></pre></details>
+<footer><span data-ja="MIT · 架空のデータを端末内で処理">MIT · Runs locally · Synthetic data</span><span lang="ja">入退場の記録が遅れて届いた場合も、指定した時刻の在場人数を集計できます。</span></footer>
+</main>
+<script>
+// URLで指定した言語を優先し、指定がなければブラウザの言語に合わせます。
+const japanese=(new URLSearchParams(location.search).get('lang')||navigator.language||'en').startsWith('ja');
+const localize=(en,ja)=>japanese?ja:en;
+if(japanese){
+ document.documentElement.lang='ja';
+ for(const node of document.querySelectorAll('[data-ja]'))node.textContent=node.dataset.ja;
+ for(const node of document.querySelectorAll('[data-aria-ja]'))node.setAttribute('aria-label',node.dataset.ariaJa);
+ const link=document.getElementById('language');
+ link.href='?lang=en';link.lang='en';link.textContent='English';
+}
+const labelsJa={"available": "空きあり", "crowded": "混雑", "full": "満員", "over": "定員超過"};
+const displayName=value=>japanese?(labelsJa[value]??value):value;
+document.getElementById('try').onclick=()=>{const input=$('z');input.value=input.value==='65'?'45':'65';refresh()};
+</script><script>
 'use strict';
 function integer(n, name, min = 0, max = Number.MAX_SAFE_INTEGER) {
     if (!Number.isSafeInteger(n) || n < min || n > max)
@@ -222,7 +248,7 @@ function createOccupancy(options) {
 
 const $=id=>document.getElementById(id)
 const fields=Array.from(document.querySelectorAll('input,select'))
-const raw="import { createOccupancy } from 'occupancy-engine';\n\n/*params*/\nconst counter = createOccupancy({ capacity: capacity, staleAfterMs: 3600000 });\ncounter.add({ id: 'a', at: 0, type: 'in', person: 'Mira' });\ncounter.add({ id: 'c', at: 1800000, type: 'delta', delta: -10 });\ncounter.add({ id: 'b', at: 600000, type: 'delta', delta: arriving });\nconst result = counter.snapshot('main', minute * 60000);\nconsole.log(result);\n"
+const raw="import { createOccupancy } from 'occupancy-engine';\n\n/*params*/\nconst opens = Date.parse('2027-04-05T09:00:00+09:00');\nconst counter = createOccupancy({ capacity, staleAfterMs: 60 * 60000 });\ncounter.add({ id: 'scan-21', at: opens, type: 'in', person: 'Mira' });\ncounter.add({ id: 'bus-1', at: opens + 10 * 60000, type: 'delta', delta: arriving });\ncounter.add({ id: 'exit-1', at: opens + 30 * 60000, type: 'delta', delta: -10 });\nconst result = counter.snapshot('main', opens + minute * 60000);\nconst available = Math.max(0, capacity - result.recordedOccupancy);\nconsole.log(result.recordedOccupancy, available, result.level);\n"
 function show(big,unit,detail,rows,note){
  $('big').textContent=big;$('unit').textContent=unit;$('detail').textContent=detail;$('note').textContent=note;$('bars').replaceChildren()
  for(const [label,value,percent] of rows){
@@ -238,19 +264,21 @@ async function refresh(){
  const [arriving,capacity,minute]=values
  const keys=['arriving', 'capacity', 'minute', 'profile']
  const params=fields.map((f,i)=>'const '+keys[i]+' = '+JSON.stringify(values[i])).join('\n')
- $('code').value=raw.replace('/*params*/',params);$('copy').textContent='Copy code'
+ $('code').value=raw.replace('/*params*/',params);$('copy').textContent=localize('Copy code','コードをコピー')
 
-const counter = createOccupancy({ capacity: capacity, staleAfterMs: 3600000 });
-counter.add({ id: 'a', at: 0, type: 'in', person: 'Mira' });
-counter.add({ id: 'c', at: 1800000, type: 'delta', delta: -10 });
-counter.add({ id: 'b', at: 600000, type: 'delta', delta: arriving });
-const result = counter.snapshot('main', minute * 60000);
+const opens = Date.parse('2027-04-05T09:00:00+09:00');
+const counter = createOccupancy({ capacity, staleAfterMs: 60 * 60000 });
+counter.add({ id: 'scan-21', at: opens, type: 'in', person: 'Mira' });
+counter.add({ id: 'bus-1', at: opens + 10 * 60000, type: 'delta', delta: arriving });
+counter.add({ id: 'exit-1', at: opens + 30 * 60000, type: 'delta', delta: -10 });
+const result = counter.snapshot('main', opens + minute * 60000);
+const available = Math.max(0, capacity - result.recordedOccupancy);
 
  if(current!==tick)return
- show(result.recordedOccupancy+' / '+y,result.level,Math.round(result.ratio*100)+'% of capacity',[['Now',result.recordedOccupancy,100*result.ratio],['Peak',result.peak,100*result.peak/y],['Overflows',result.overflows,result.overflows*100]],result.uncertain?'Check stale visits or unmatched exits.':'No unresolved readings at this minute.')
+ show(result.recordedOccupancy+' / '+y,displayName(result.level),Math.round(result.ratio*100)+localize('% of capacity','%（定員比）'),[[localize('Now','現在'),result.recordedOccupancy,100*result.ratio],[localize('Peak','最多'),result.peak,100*result.peak/y],[localize('Overflows','定員超過'),result.overflows,result.overflows*100]],result.uncertain?localize('Check stale visits or unmatched exits.','長時間の滞在や入場記録のない退場を確認してください。'):localize('No unresolved readings at this minute.','この時点で未解決の記録はありません。'))
  $('json').textContent=JSON.stringify(result,null,2)
 }
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copy').textContent='Copied'}catch{$('code').focus();$('code').select();$('copy').textContent='Selected · Ctrl/Cmd+C'}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copy').textContent=localize('Copied','コピーしました')}catch{$('code').focus();$('code').select();$('copy').textContent=localize('Selected · Ctrl/Cmd+C','選択しました。Ctrl / ⌘ + C でコピー')}}
 $('reset').onclick=()=>{document.querySelector('form').reset();refresh()}
 for(const f of fields)f.oninput=refresh
 refresh()

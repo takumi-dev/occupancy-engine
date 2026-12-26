@@ -5,9 +5,11 @@ const arriving = 62;
 const capacity = 75;
 const minute = 45;
 // end settings
-const counter = createOccupancy({ capacity: capacity, staleAfterMs: 3600000 });
-counter.add({ id: 'a', at: 0, type: 'in', person: 'Mira' });
-counter.add({ id: 'c', at: 1800000, type: 'delta', delta: -10 });
-counter.add({ id: 'b', at: 600000, type: 'delta', delta: arriving });
-const result = counter.snapshot('main', minute * 60000);
-console.log(result);
+const opens = Date.parse('2027-04-05T09:00:00+09:00');
+const counter = createOccupancy({ capacity, staleAfterMs: 60 * 60000 });
+counter.add({ id: 'scan-21', at: opens, type: 'in', person: 'Mira' });
+counter.add({ id: 'bus-1', at: opens + 10 * 60000, type: 'delta', delta: arriving });
+counter.add({ id: 'exit-1', at: opens + 30 * 60000, type: 'delta', delta: -10 });
+const result = counter.snapshot('main', opens + minute * 60000);
+const available = Math.max(0, capacity - result.recordedOccupancy);
+console.log(result.recordedOccupancy, available, result.level);
