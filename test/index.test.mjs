@@ -27,6 +27,27 @@ test('stale record flagged', () => {
   assert.equal(f.snapshot('main', 6).unresolvedVisits, 0);
   assert.equal(f.snapshot('main', 7).unresolvedVisits, 1);
 });
+test('late arrivals correct the peak and count while an open visit stays stale', () => {
+  const minute = 60_000;
+  const counter = build({ capacity: 75, staleAfterMs: 60 * minute });
+  counter.add({ type: 'in', id: 'badge-entry', person: 'guest-1', at: 0 });
+  counter.add({ type: 'delta', id: 'bus-exit', delta: -10, at: 30 * minute });
+
+  const before = counter.snapshot('main', 61 * minute);
+  assert.equal(before.recordedOccupancy, 1);
+  assert.equal(before.peak, 1);
+  assert.equal(before.anomalies, 1);
+  assert.equal(before.unresolvedVisits, 1);
+
+  counter.add({ type: 'delta', id: 'bus-arrival', delta: 62, at: 10 * minute });
+  const corrected = counter.snapshot('main', 61 * minute);
+  assert.equal(corrected.recordedOccupancy, 53);
+  assert.equal(corrected.peak, 63);
+  assert.equal(corrected.peakAt, 10 * minute);
+  assert.equal(corrected.anomalies, 0);
+  assert.equal(corrected.unresolvedVisits, 1);
+  assert.equal(corrected.uncertain, true);
+});
 test('duplicates and conflicts', () => {
   const f = make();
   f.add(a);
